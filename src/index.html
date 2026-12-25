@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台灣一維水理檢核工具</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#0b1622;--card:#122334;--card2:#0f1e2e;--ink:#e8f1f8;--mut:#9db4c6;--acc:#38bdf8;--acc2:#2dd4bf;--warn:#fbbf24;--bad:#f87171;--line:#1e3a52}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:linear-gradient(180deg,#0b1622,#0d1d2e);color:var(--ink)}
+header{padding:22px 20px 8px;max-width:1220px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+h1{margin:0;font-size:26px;letter-spacing:.02em}
+.sub{color:var(--mut);margin-top:6px;font-size:14px;line-height:1.6;max-width:880px}
+#langBtn{background:var(--card);color:var(--acc);border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer;font-weight:700;flex:none}
+main{max-width:1220px;margin:0 auto;padding:14px 20px 40px;display:grid;gap:16px}
+main>*{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{margin:0 0 4px;font-size:18px}
+.card h3{margin:16px 0 6px;font-size:15px;color:var(--acc)}
+.hint{color:var(--mut);font-size:13px;line-height:1.65}
+.warn{border-left:4px solid var(--warn);background:#2a2110;padding:10px 12px;border-radius:8px;font-size:13.5px;line-height:1.65;color:#fde68a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px}
+label{font-size:13px;color:var(--mut);display:grid;gap:5px}
+input,select,textarea{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;width:100%}
+textarea{font-family:ui-monospace,monospace;font-size:12px;min-height:74px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:10px}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{background:#16304a;color:#cfe7f7;text-align:center}
+td:first-child,th:first-child{text-align:left}
+.scroll{overflow:auto;max-height:480px;max-width:100%}
+.scroll table{min-width:1080px}
+.secTable{min-width:1180px}
+.secTable input,.secTable select{padding:5px 6px;font-size:12.5px}
+.secTable td{text-align:left}
+.btn{background:var(--acc);color:#06283d;border:0;border-radius:9px;padding:9px 16px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.btn.small{padding:5px 10px;font-size:12.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:12px}
+.kpi div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{font-size:21px;color:var(--acc2);display:block}
+.kpi span{color:var(--mut);font-size:12px}
+code{background:#0a1826;padding:2px 6px;border-radius:6px;color:#7dd3fc}
+pre{background:#0a1826;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;font-size:12.5px;line-height:1.6}
+ol{line-height:1.85;font-size:14px;padding-left:22px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
+footer{max-width:1220px;margin:0 auto;padding:0 20px 34px;color:var(--mut);font-size:12.5px;line-height:1.7}
+.err{color:#fca5a5;font-size:13px;min-height:18px;margin-top:8px}
+.ok{color:var(--acc2);font-weight:700}.bad{color:var(--bad);font-weight:700}.mid{color:var(--warn);font-weight:700}
+svg{width:100%;height:auto;display:block}
+@media(max-width:640px){h1{font-size:21px}header{flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-i18n="title"></h1>
+    <div class="sub" data-i18n="subtitle"></div>
+  </div>
+  <button id="langBtn" type="button">EN</button>
+</header>
+<main>
+  <div class="warn" data-i18n="disclaimer"></div>
+
+  <section class="card">
+    <h2 data-i18n="setupTitle"></h2>
+    <div class="hint" data-i18n="setupHint"></div>
+    <div class="grid">
+      <label><span data-i18n="example"></span><select id="exampleSel"></select></label>
+      <label><span data-i18n="discharge"></span><input id="q" type="number" step="any" min="0.001"></label>
+      <label><span data-i18n="regime"></span><select id="regime">
+        <option value="subcritical"></option><option value="supercritical"></option></select></label>
+      <label><span data-i18n="boundaryKind"></span><select id="bndKind">
+        <option value="normal_depth"></option><option value="critical_depth"></option>
+        <option value="depth"></option><option value="wse"></option></select></label>
+      <label><span data-i18n="boundaryValue"></span><input id="bndValue" type="number" step="any"></label>
+      <label><span data-i18n="boundarySlope"></span><input id="bndSlope" type="number" step="any" min="0"></label>
+      <label><span data-i18n="freeboard"></span><input id="freeboard" type="number" step="0.1" min="0"></label>
+      <label><span data-i18n="alpha"></span><input id="alpha" type="number" step="0.05" min="1" max="2"></label>
+      <label><span data-i18n="contraction"></span><input id="cContr" type="number" step="0.05" min="0" max="1"></label>
+      <label><span data-i18n="expansion"></span><input id="cExp" type="number" step="0.05" min="0" max="1"></label>
+      <label><span data-i18n="allowVel"></span><input id="allowVel" type="number" step="0.5" min="0"></label>
+    </div>
+    <div class="err" id="errBox"></div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="sectionsTitle"></h2>
+    <div class="hint" data-i18n="sectionsHint"></div>
+    <div class="scroll"><table class="secTable" id="secTable"></table></div>
+    <div class="row">
+      <button class="btn ghost small" id="addSec" type="button" data-i18n="addSection"></button>
+      <button class="btn ghost small" id="csvSecOut" type="button" data-i18n="csvSectionsOut"></button>
+      <label class="btn ghost small" style="display:inline-block;cursor:pointer"><span data-i18n="csvImport"></span>
+        <input id="csvFile" type="file" accept=".csv,text/csv" style="display:none"></label>
+    </div>
+    <h3 data-i18n="csvPasteTitle"></h3>
+    <div class="hint" data-i18n="csvFormat"></div>
+    <textarea id="csvPaste" spellcheck="false"></textarea>
+    <div class="row"><button class="btn ghost small" id="csvPasteBtn" type="button" data-i18n="csvPasteBtn"></button></div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="resultsTitle"></h2>
+    <div class="hint" data-i18n="resultsHint"></div>
+    <div class="kpi">
+      <div><b id="kBnd">-</b><span data-i18n="kBoundary"></span></div>
+      <div><b id="kVel">-</b><span data-i18n="kVelocity"></span></div>
+      <div><b id="kFr">-</b><span data-i18n="kFroude"></span></div>
+      <div><b id="kMargin">-</b><span data-i18n="kMargin"></span></div>
+      <div><b id="kPass">-</b><span data-i18n="kPass"></span></div>
+      <div><b id="kWarn">-</b><span data-i18n="kWarnings"></span></div>
+    </div>
+    <h3 data-i18n="profileTitle"></h3>
+    <div id="profileChart"></div>
+    <div class="legend" id="profileLegend"></div>
+    <h3 data-i18n="xsecTitle"></h3>
+    <div class="grid" style="max-width:340px"><label><span data-i18n="xsecPick"></span><select id="xsecSel"></select></label></div>
+    <div id="xsecChart"></div>
+    <div class="legend" id="xsecLegend"></div>
+    <div class="scroll"><table id="resTable"></table></div>
+    <div class="row"><button class="btn ghost" id="csvRes" type="button" data-i18n="csvResults"></button></div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="stepsTitle"></h2>
+    <ol id="steps"></ol>
+    <h3 data-i18n="apiTitle"></h3>
+    <pre id="apiDoc"></pre>
+  </section>
+</main>
+<footer><span data-i18n="footer"></span></footer>
+<script>
+const I18N={
+zh:{
+ title:"台灣一維水理檢核工具",
+ subtitle:"梯形 / 複式 / 不規則斷面河段：曼寧公式正常水深、臨界水深、標準步推法水面線（亞臨界由下游往上游、超臨界由上游往下游），並檢核流速、弗勞數與堤頂高程（計畫洪水位＋出水高）。",
+ disclaimer:"輔助檢核工具：本工具僅供規劃階段輔助檢核，非取代 HEC-RAS 等正式模式與技師簽證。方法僅借鑑教科書水理概念（曼寧公式、能量方程式、標準步推法），未複製 HEC-RAS（非開源）或 TELEMAC（GPL）等模式程式碼。正式設計應以核定治理規劃、實測斷面與主管機關規範為準，並經專業技師檢核簽證。",
+ setupTitle:"1. 流量、流況與邊界條件",
+ setupHint:"斷面依「下游 → 上游」排序，里程（chainage）向上游遞增。亞臨界邊界設於最下游斷面、往上游步推；超臨界邊界設於最上游斷面、往下游步推。正常水深邊界坡度留空時採邊界斷面局部河床坡度。",
+ example:"範例河段", discharge:"設計流量 Q（m³/s）", regime:"流況 / 步推方向",
+ regimeOpts:["亞臨界（下游邊界，往上游）","超臨界（上游邊界，往下游）"],
+ boundaryKind:"邊界條件種類",
+ boundaryOpts:["正常水深（曼寧）","臨界水深","指定水深（m）","指定水位 WSE（m）"],
+ boundaryValue:"邊界值（指定水深 / 水位時填）", boundarySlope:"邊界坡度 S（正常水深用，可留空）",
+ freeboard:"出水高 freeboard（m）", alpha:"動能修正係數 α", contraction:"收縮損失係數",
+ expansion:"擴張損失係數", allowVel:"容許流速（m/s，可留空）",
+ sectionsTitle:"2. 河段斷面（下游 → 上游）",
+ sectionsHint:"幾何參數格式 — 梯形：底寬 b, 邊坡 m（水平:垂直）, 岸高 h；複式：主槽底寬, 主槽邊坡, 滿槽水深, 高灘地寬（每側）, 高灘邊坡, 總岸高；不規則：站距:高程 以分號分隔（高程為絕對高程，河床取最低點）。堤頂高程可留空（不檢核）。水位高於岸頂點時，端部邊坡自動向上延伸計算。",
+ addSection:"＋ 新增斷面", csvSectionsOut:"匯出斷面 CSV", csvImport:"匯入斷面 CSV（檔案）",
+ csvPasteTitle:"或貼上斷面 CSV 匯入",
+ csvFormat:"格式：name,chainage_m,bed_elev_m,levee_elev_m,manning_n,kind,params；params 以 | 分隔（不規則為 站距:高程|站距:高程|…），kind 為 trapezoidal / compound / irregular。",
+ csvPasteBtn:"以貼上內容匯入",
+ colName:"名稱", colChainage:"里程（m）", colBed:"河床高程（m）", colLevee:"堤頂高程（m）",
+ colN:"曼寧 n", colKind:"斷面種類", colParams:"幾何參數", colDel:"",
+ kindOpts:["梯形","複式","不規則"], del:"刪除",
+ resultsTitle:"3. 水面線與檢核結果",
+ resultsHint:"計畫洪水位即計算水位 WSE；需求堤頂高程 = WSE ＋ 出水高；餘裕 = 堤頂高程 − 需求堤頂高程（負值不合格）。比能 E = 水深 ＋ αV²/(2g)；總水頭（能量線）= WSE ＋ αV²/(2g)。",
+ kBoundary:"邊界水深（m）", kVelocity:"最大流速（m/s）", kFroude:"最大弗勞數 Fr",
+ kMargin:"最小堤頂餘裕（m）", kPass:"堤頂檢核通過 / 檢核數", kWarnings:"警告數",
+ profileTitle:"縱斷面水面線", xsecTitle:"橫斷面", xsecPick:"選擇斷面",
+ legBed:"河床", legWse:"水位 WSE（計畫洪水位）", legEgl:"能量線 EGL", legLevee:"堤頂高程", legReq:"需求堤頂（WSE＋出水高）",
+ legSection:"斷面線", legWater:"水面",
+ csvResults:"匯出結果 CSV",
+ rCols:["斷面","里程 m","河床 m","水位 WSE m","水深 m","正常水深 m","臨界水深 m","面積 m²","水面寬 m","水力半徑 m","流速 m/s","弗勞數","摩擦坡度 Sf","比能 m","總水頭 m","堤頂 m","需求堤頂 m","餘裕 m","檢核 / 警告"],
+ pass:"通過", fail:"不合格", noLevee:"未設堤頂",
+ warnText:{near_critical:"接近臨界流（Fr≈1，水面不穩定）",supercritical_in_subcritical_profile:"亞臨界剖面出現超臨界",
+  subcritical_in_supercritical_profile:"超臨界剖面出現亞臨界",wse_above_levee:"水位高於堤頂",
+  freeboard_insufficient:"出水高不足",velocity_above_allowable:"流速超過容許值"},
+ stepsTitle:"4. 計算步驟說明", apiTitle:"API（JSON）",
+ footer:"創作者：HHHuang。授權：MIT。台灣水資源開放系列工具之一。範例河段為合成教學資料，非任何真實河川實測斷面。",
+ errPrefix:"計算失敗：", loadFail:"無法載入範例河段，請確認服務已啟動。",
+ csvErr:"CSV 匯入失敗：",
+ steps:(s)=>[
+  `整理斷面：由下游至上游排列 ${s.count} 個斷面，確認里程遞增、河床高程、堤頂高程與曼寧 n（依河床質、植生與維護狀況選取，敏感度應另行檢核）。`,
+  `邊界條件：${s.regimeText}，邊界水深 ${s.bndDepth} m。亞臨界控制在下游、超臨界控制在上游；邊界應設在水位已知或可合理假設（正常水深 / 臨界水深）處，並避免邊界效應污染檢核河段。`,
+  `逐步能量平衡：E = WSE + αV²/(2g)，相鄰斷面 E上 = E下 + hf + he，其中 hf = L·(Sf1+Sf2)/2、Sf = (Qn/(A·R^(2/3)))²，he = C·|Δ(αV²/(2g))|（收縮 C=${s.cContr}、擴張 C=${s.cExp}）。每步以試誤求未知斷面水深，並取符合流況之根（捨棄共軛水深）。`,
+  `正常與臨界水深對照：正常水深由曼寧公式 Q=(1/n)A·R^(2/3)·√S 反求，臨界水深由 Fr=1（Q²T/(gA³)=1）求得；yn>yc 為緩坡亞臨界、yn<yc 為陡坡超臨界。複式斷面滿槽附近水面寬與濕周跳變，可能有多重正常 / 臨界水深，本工具取最低者，應特別檢視。`,
+  `檢核：最大流速 ${s.maxV} m/s、最大弗勞數 ${s.maxFr}；堤頂餘裕最小 ${s.minMargin} m（需求堤頂 = 計畫洪水位 WSE + 出水高 ${s.freeboard} m）。出水高與容許流速應依主管機關規範與護岸型式決定，本工具預設值僅為輸入範例。`,
+  `限制：定量、漸變流、一維假設；不含水躍、橋墩 / 堰壩等構造物局部損失、非定量演算與二維漫淹。正式設計請以 HEC-RAS 等正式模式與技師簽證為準。`
+ ]
+},
+en:{
+ title:"Taiwan 1D Open-Channel Hydraulics Checker",
+ subtitle:"Trapezoidal / compound / irregular section reaches: Manning normal depth, critical depth, and standard-step water-surface profiles (subcritical marched upstream from the downstream boundary, supercritical marched downstream from the upstream boundary), with velocity, Froude-number and levee-crest checks (design flood level plus freeboard).",
+ disclaimer:"Auxiliary checking tool only: this tool supports planning-stage checks and does not replace formal models such as HEC-RAS or a licensed professional engineer's design and certification. Methods follow textbook open-channel concepts only (Manning equation, energy equation, standard-step method); no code was copied from HEC-RAS (not open source), TELEMAC (GPL) or any other model. Formal design must follow the approved basin plan, surveyed sections and the competent authority's standards, checked and certified by a licensed engineer.",
+ setupTitle:"1. Discharge, regime and boundary condition",
+ setupHint:"Sections are ordered downstream to upstream, with chainage increasing upstream. A subcritical profile starts at the downstream boundary and marches upstream; a supercritical profile starts at the upstream boundary and marches downstream. Leave the boundary slope empty to use the local bed slope at the boundary section for a normal-depth boundary.",
+ example:"Example reach", discharge:"Design discharge Q (m3/s)", regime:"Regime / march direction",
+ regimeOpts:["Subcritical (downstream boundary, march upstream)","Supercritical (upstream boundary, march downstream)"],
+ boundaryKind:"Boundary condition type",
+ boundaryOpts:["Normal depth (Manning)","Critical depth","Specified depth (m)","Specified WSE (m)"],
+ boundaryValue:"Boundary value (for specified depth / WSE)", boundarySlope:"Boundary slope S (normal depth; optional)",
+ freeboard:"Freeboard (m)", alpha:"Kinetic-energy coefficient alpha", contraction:"Contraction loss coefficient",
+ expansion:"Expansion loss coefficient", allowVel:"Allowable velocity (m/s; optional)",
+ sectionsTitle:"2. Reach sections (downstream to upstream)",
+ sectionsHint:"Geometry parameter format - trapezoidal: bottom width b, side slope m (horizontal:vertical), bank height h; compound: main bottom width, main side slope, bankfull depth, floodplain width (each side), floodplain side slope, total bank height; irregular: station:elevation pairs separated by semicolons (absolute elevations; the bed is the lowest point). Levee crest may be left empty (not checked). Above the bank points, end slopes are extrapolated upward.",
+ addSection:"+ Add section", csvSectionsOut:"Export sections CSV", csvImport:"Import sections CSV (file)",
+ csvPasteTitle:"Or paste sections CSV to import",
+ csvFormat:"Format: name,chainage_m,bed_elev_m,levee_elev_m,manning_n,kind,params; params are separated by | (irregular: station:elevation|station:elevation|...); kind is trapezoidal / compound / irregular.",
+ csvPasteBtn:"Import pasted CSV",
+ colName:"Name", colChainage:"Chainage (m)", colBed:"Bed elev. (m)", colLevee:"Levee crest (m)",
+ colN:"Manning n", colKind:"Section kind", colParams:"Geometry parameters", colDel:"",
+ kindOpts:["Trapezoidal","Compound","Irregular"], del:"Delete",
+ resultsTitle:"3. Water-surface profile and checks",
+ resultsHint:"The design flood level is the computed water-surface elevation (WSE); required levee crest = WSE + freeboard; margin = levee crest - required crest (negative fails). Specific energy E = depth + alpha*V^2/(2g); total head (energy grade) = WSE + alpha*V^2/(2g).",
+ kBoundary:"Boundary depth (m)", kVelocity:"Max velocity (m/s)", kFroude:"Max Froude number",
+ kMargin:"Min levee margin (m)", kPass:"Levee checks passed / checked", kWarnings:"Warnings",
+ profileTitle:"Longitudinal profile", xsecTitle:"Cross section", xsecPick:"Pick a section",
+ legBed:"Bed", legWse:"WSE (design flood level)", legEgl:"Energy grade line", legLevee:"Levee crest", legReq:"Required crest (WSE + freeboard)",
+ legSection:"Section line", legWater:"Water surface",
+ csvResults:"Export results CSV",
+ rCols:["Section","Chainage m","Bed m","WSE m","Depth m","Normal depth m","Critical depth m","Area m2","Top width m","Hyd. radius m","Velocity m/s","Froude","Friction slope Sf","Specific energy m","Total head m","Levee m","Required crest m","Margin m","Check / warnings"],
+ pass:"Pass", fail:"Fail", noLevee:"No levee set",
+ warnText:{near_critical:"Near critical flow (Fr about 1, unstable surface)",supercritical_in_subcritical_profile:"Supercritical flow in a subcritical profile",
+  subcritical_in_supercritical_profile:"Subcritical flow in a supercritical profile",wse_above_levee:"WSE above levee crest",
+  freeboard_insufficient:"Insufficient freeboard",velocity_above_allowable:"Velocity above allowable"},
+ stepsTitle:"4. Calculation steps", apiTitle:"API (JSON)",
+ footer:"Creator: HHHuang. License: MIT. Part of the Taiwan Water Open Series. Example reaches are synthetic teaching data, not surveyed sections of any real river.",
+ errPrefix:"Calculation failed: ", loadFail:"Could not load example reaches; check that the service is running.",
+ csvErr:"CSV import failed: ",
+ steps:(s)=>[
+  `Arrange sections: ${s.count} sections from downstream to upstream; confirm increasing chainage, bed and levee elevations, and Manning n (chosen for bed material, vegetation and maintenance, with sensitivity checks).`,
+  `Boundary condition: ${s.regimeText}, boundary depth ${s.bndDepth} m. Subcritical flow is controlled from downstream, supercritical from upstream; place the boundary where the level is known or reasonably assumed (normal or critical depth) and keep boundary effects out of the checked reach.`,
+  `Step-by-step energy balance: E = WSE + alpha*V^2/(2g), with E_up = E_down + hf + he between neighbours, hf = L*(Sf1+Sf2)/2, Sf = (Qn/(A*R^(2/3)))^2, he = C*|delta(alpha*V^2/(2g))| (contraction C=${s.cContr}, expansion C=${s.cExp}). Each step solves the unknown depth by trial and keeps the root matching the regime (the alternate depth is rejected).`,
+  `Normal vs critical depth: normal depth inverts the Manning equation Q=(1/n)A*R^(2/3)*sqrt(S); critical depth solves Fr=1 (Q^2*T/(g*A^3)=1). yn>yc means mild/subcritical, yn<yc steep/supercritical. In compound sections top width and wetted perimeter jump at bankfull, so multiple normal/critical depths can exist; this tool reports the lowest and such sections deserve a closer look.`,
+  `Checks: max velocity ${s.maxV} m/s, max Froude number ${s.maxFr}; minimum levee margin ${s.minMargin} m (required crest = design flood level WSE + freeboard ${s.freeboard} m). Freeboard and allowable velocity must follow the competent authority's standards and revetment type; the defaults here are example inputs only.`,
+  `Limits: steady, gradually varied, one-dimensional flow; no hydraulic jumps, bridge/weir local losses, unsteady routing or 2D inundation. Formal design requires a formal model such as HEC-RAS and a licensed engineer's certification.`
+ ]
+}};
+let lang=localStorage.getItem("taiwan-1d-hydraulics-lang")||"zh";
+let examples=[], state=null, lastResult=null, xsecIdx=0, timer=null;
+const $=id=>document.getElementById(id);
+const t=()=>I18N[lang];
+const fmt=(v,d=3)=>(v===null||v===undefined||!isFinite(v))?"-":Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function paramsText(s){
+ if(s.kind==="trapezoidal") return [s.bottom_width_m,s.side_slope,s.height_m].join(", ");
+ if(s.kind==="compound") return [s.main_bottom_width_m,s.main_side_slope,s.bankfull_depth_m,s.floodplain_width_each_m,s.floodplain_side_slope,s.height_m].join(", ");
+ return (s.points||[]).map(p=>p[0]+":"+p[1]).join("; ");
+}
+function parseParams(kind,text){
+ const nums=text.split(/[,;|]/).map(x=>x.trim()).filter(x=>x!=="");
+ if(kind==="irregular"){
+   return {points:nums.map(p=>{const a=p.split(":");return [parseFloat(a[0]),parseFloat(a[1])];})};
+ }
+ const v=nums.map(parseFloat);
+ if(kind==="trapezoidal") return {bottom_width_m:v[0],side_slope:v[1],height_m:v[2]};
+ return {main_bottom_width_m:v[0],main_side_slope:v[1],bankfull_depth_m:v[2],floodplain_width_each_m:v[3],floodplain_side_slope:v[4],height_m:v[5]};
+}
+function defaultSection(kind,base){
+ const s={name:"S"+(state.sections.length+1),chainage_m:base?base.chainage_m+100:0,
+  bed_elev_m:base&&base.bed_elev_m!=null?base.bed_elev_m+0.1:10,
+  levee_elev_m:base&&base.levee_elev_m!=null?base.levee_elev_m+0.1:13.5,manning_n:0.03,kind:kind};
+ if(kind==="trapezoidal") Object.assign(s,{bottom_width_m:10,side_slope:1.5,height_m:3.5});
+ if(kind==="compound") Object.assign(s,{main_bottom_width_m:8,main_side_slope:1.5,bankfull_depth_m:2,floodplain_width_each_m:12,floodplain_side_slope:2,height_m:4.5,levee_elev_m:(s.bed_elev_m||10)+4.5});
+ if(kind==="irregular"){const bed=s.bed_elev_m||10;s.bed_elev_m=null;
+   s.points=[[-25,bed+4],[-12,bed+2.2],[-6,bed+0.8],[0,bed],[5,bed+0.6],[11,bed+1.8],[24,bed+3.8]];}
+ return s;
+}
+
+function applyI18n(){
+ document.documentElement.lang=lang==="zh"?"zh-Hant":"en";
+ document.title=t().title;
+ document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t()[el.dataset.i18n]||"";});
+ $("langBtn").textContent=lang==="zh"?"EN":"ZH";
+ [...$("regime").options].forEach((o,i)=>o.textContent=t().regimeOpts[i]);
+ [...$("bndKind").options].forEach((o,i)=>o.textContent=t().boundaryOpts[i]);
+ $("exampleSel").innerHTML=examples.map((e,i)=>`<option value="${i}">${esc(lang==="zh"?e.name_zh:e.name_en)}</option>`).join("");
+ if(state&&state._exampleIdx!==undefined) $("exampleSel").value=state._exampleIdx;
+ $("apiDoc").textContent=[
+  "GET  /api/health",
+  "GET  /api/examples",
+  "POST /api/profile  {discharge_m3_s, regime, boundary:{kind,value,slope}, sections:[...], freeboard_m, alpha, contraction_coeff, expansion_coeff, allowable_velocity_m_s}",
+  "POST /api/section  {discharge_m3_s, slope, section:{...}}  -> normal/critical depth",
+  "section kinds: trapezoidal {bottom_width_m, side_slope, height_m, bed_elev_m}",
+  "               compound {main_bottom_width_m, main_side_slope, bankfull_depth_m, floodplain_width_each_m, floodplain_side_slope, height_m, bed_elev_m}",
+  "               irregular {points:[[station_m, elevation_m], ...]}"
+ ].join("\n");
+}
+function renderControls(){
+ $("q").value=state.discharge_m3_s; $("regime").value=state.regime;
+ $("bndKind").value=state.boundary.kind;
+ $("bndValue").value=state.boundary.value??""; $("bndSlope").value=state.boundary.slope??"";
+ $("freeboard").value=state.freeboard_m; $("alpha").value=state.alpha;
+ $("cContr").value=state.contraction_coeff; $("cExp").value=state.expansion_coeff;
+ $("allowVel").value=state.allowable_velocity_m_s??"";
+}
+function renderSections(){
+ const kinds=["trapezoidal","compound","irregular"];
+ let h=`<tr><th>${t().colName}</th><th>${t().colChainage}</th><th>${t().colBed}</th><th>${t().colLevee}</th><th>${t().colN}</th><th>${t().colKind}</th><th style="min-width:340px">${t().colParams}</th><th></th></tr>`;
+ state.sections.forEach((s,i)=>{
+  h+=`<tr data-i="${i}">
+   <td><input data-f="name" value="${esc(s.name||"")}" style="width:70px"></td>
+   <td><input data-f="chainage_m" type="number" step="any" value="${s.chainage_m}" style="width:90px"></td>
+   <td><input data-f="bed_elev_m" type="number" step="any" value="${s.bed_elev_m??""}" ${s.kind==="irregular"?"disabled":""} style="width:90px"></td>
+   <td><input data-f="levee_elev_m" type="number" step="any" value="${s.levee_elev_m??""}" style="width:90px"></td>
+   <td><input data-f="manning_n" type="number" step="0.001" value="${s.manning_n}" style="width:80px"></td>
+   <td><select data-f="kind">${kinds.map((k,j)=>`<option value="${k}" ${k===s.kind?"selected":""}>${t().kindOpts[j]}</option>`).join("")}</select></td>
+   <td><input data-f="params" value="${esc(paramsText(s))}"></td>
+   <td><button class="btn ghost small" data-del="${i}" type="button">${t().del}</button></td></tr>`;
+ });
+ $("secTable").innerHTML=h;
+ $("secTable").querySelectorAll("input,select").forEach(el=>{
+  el.addEventListener("input",()=>{
+   const i=+el.closest("tr").dataset.i, f=el.dataset.f, s=state.sections[i];
+   if(f==="kind"){const keep={name:s.name,chainage_m:s.chainage_m,bed_elev_m:s.bed_elev_m??10,levee_elev_m:s.levee_elev_m,manning_n:s.manning_n};
+     state.sections[i]=Object.assign(defaultSection(el.value,null),keep);
+     if(el.value!=="irregular"&&state.sections[i].bed_elev_m==null) state.sections[i].bed_elev_m=keep.bed_elev_m;
+     renderSections();}
+   else if(f==="name"){s.name=el.value;}
+   else if(f==="params"){Object.assign(s,parseParams(s.kind,el.value));}
+   else{s[f]=el.value===""?null:parseFloat(el.value);}
+   schedule();
+  });
+ });
+ $("secTable").querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
+  if(state.sections.length>2){state.sections.splice(+b.dataset.del,1);renderSections();schedule();}
+ }));
+}
+function collect(){
+ state.discharge_m3_s=parseFloat($("q").value);
+ state.regime=$("regime").value;
+ state.boundary={kind:$("bndKind").value,
+  value:$("bndValue").value===""?null:parseFloat($("bndValue").value),
+  slope:$("bndSlope").value===""?null:parseFloat($("bndSlope").value)};
+ state.freeboard_m=parseFloat($("freeboard").value);
+ state.alpha=parseFloat($("alpha").value);
+ state.contraction_coeff=parseFloat($("cContr").value);
+ state.expansion_coeff=parseFloat($("cExp").value);
+ state.allowable_velocity_m_s=$("allowVel").value===""?null:parseFloat($("allowVel").value);
+ const {_exampleIdx,...req}=state; return req;
+}
+function schedule(){clearTimeout(timer);timer=setTimeout(compute,250);}
+async function compute(){
+ try{
+  const r=await fetch("/api/profile",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(collect())});
+  const v=await r.json();
+  if(!r.ok) throw new Error(v.error||r.status);
+  lastResult=v; $("errBox").textContent=""; renderResult(v);
+ }catch(e){$("errBox").textContent=t().errPrefix+e.message;}
+}
+
+function lineChart(series,W,H){
+ // series: [{pts:[[x,y],...],color,dash,width}]
+ let xs=[],ys=[];
+ series.forEach(s=>s.pts.forEach(p=>{if(p[1]!==null&&isFinite(p[1])){xs.push(p[0]);ys.push(p[1]);}}));
+ if(!xs.length) return "";
+ let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ if(x1-x0<1e-9){x1=x0+1;} if(y1-y0<1e-9){y1=y0+1;}
+ const padY=(y1-y0)*0.12; y0-=padY; y1+=padY;
+ const L=56,R=14,T=12,B=30;
+ const X=x=>L+(x-x0)/(x1-x0)*(W-L-R), Y=y=>T+(y1-y)/(y1-y0)*(H-T-B);
+ let g="";
+ for(let i=0;i<=4;i++){const yv=y0+(y1-y0)*i/4;
+  g+=`<line x1="${L}" y1="${Y(yv)}" x2="${W-R}" y2="${Y(yv)}" stroke="#1e3a52"/><text x="${L-6}" y="${Y(yv)+4}" fill="#9db4c6" font-size="11" text-anchor="end">${fmt(yv,1)}</text>`;}
+ for(let i=0;i<=4;i++){const xv=x0+(x1-x0)*i/4;
+  g+=`<text x="${X(xv)}" y="${H-8}" fill="#9db4c6" font-size="11" text-anchor="middle">${fmt(xv,0)}</text>`;}
+ const paths=series.map(s=>{
+  const pts=s.pts.filter(p=>p[1]!==null&&isFinite(p[1]));
+  if(pts.length<2) return pts.length?`<circle cx="${X(pts[0][0])}" cy="${Y(pts[0][1])}" r="3" fill="${s.color}"/>`:"";
+  return `<polyline fill="none" stroke="${s.color}" stroke-width="${s.width||2.2}" ${s.dash?`stroke-dasharray="${s.dash}"`:""} points="${pts.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ")}"/>`;
+ }).join("");
+ return `<svg viewBox="0 0 ${W} ${H}" role="img">${g}${paths}</svg>`;
+}
+function renderResult(v){
+ const secs=v.sections, sum=v.summary;
+ $("kBnd").textContent=fmt(v.boundary_depth_m,3);
+ $("kVel").textContent=fmt(sum.max_velocity_m_s,2);
+ $("kFr").textContent=fmt(sum.max_froude,3);
+ $("kMargin").textContent=sum.min_levee_margin_m===null?"-":fmt(sum.min_levee_margin_m,3);
+ $("kMargin").style.color=(sum.min_levee_margin_m!==null&&sum.min_levee_margin_m<0)?"var(--bad)":"";
+ $("kPass").textContent=sum.levee_pass_count+" / "+sum.levee_checked_count;
+ $("kWarn").textContent=sum.warning_count;
+ const P=f=>secs.map(s=>[s.chainage_m,s[f]]);
+ $("profileChart").innerHTML=lineChart([
+  {pts:P("bed_elev_m"),color:"#a16207",width:2.6},
+  {pts:P("wse_m"),color:"#38bdf8",width:2.6},
+  {pts:P("energy_grade_m"),color:"#2dd4bf",dash:"6 4"},
+  {pts:P("levee_elev_m"),color:"#f87171"},
+  {pts:P("required_levee_elev_m"),color:"#fbbf24",dash:"3 4"},
+ ],1120,330);
+ $("profileLegend").innerHTML=[[t().legBed,"#a16207"],[t().legWse,"#38bdf8"],[t().legEgl,"#2dd4bf"],[t().legLevee,"#f87171"],[t().legReq,"#fbbf24"]]
+  .map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("");
+ if(xsecIdx>=secs.length) xsecIdx=0;
+ $("xsecSel").innerHTML=secs.map((s,i)=>`<option value="${i}" ${i===xsecIdx?"selected":""}>${esc(s.name)} (${fmt(s.chainage_m,0)} m)</option>`).join("");
+ renderXsec();
+ let h="<tr>"+t().rCols.map(c=>`<th>${c}</th>`).join("")+"</tr>";
+ secs.forEach(s=>{
+  const warns=s.warnings.map(w=>t().warnText[w]||w);
+  const status=s.levee_ok===null?`<span>${t().noLevee}</span>`
+    :s.levee_ok?`<span class="ok">${t().pass}</span>`:`<span class="bad">${t().fail}</span>`;
+  const cells=[esc(s.name),fmt(s.chainage_m,0),fmt(s.bed_elev_m,2),fmt(s.wse_m,3),fmt(s.depth_m,3),
+   fmt(s.normal_depth_m,3),fmt(s.critical_depth_m,3),fmt(s.area_m2,2),fmt(s.top_width_m,2),
+   fmt(s.hydraulic_radius_m,3),fmt(s.velocity_m_s,2),fmt(s.froude,3),fmt(s.friction_slope,5),
+   fmt(s.specific_energy_m,3),fmt(s.energy_grade_m,3),fmt(s.levee_elev_m,2),
+   fmt(s.required_levee_elev_m,3),fmt(s.levee_margin_m,3),
+   status+(warns.length?` <span class="mid">${esc(warns.join("; "))}</span>`:"")];
+  h+="<tr>"+cells.map((c,i)=>`<td${i===cells.length-1?' style="text-align:left;white-space:normal;min-width:180px"':""}>${c}</td>`).join("")+"</tr>";
+ });
+ $("resTable").innerHTML=h;
+ const regimeText=v.regime==="subcritical"?t().regimeOpts[0]:t().regimeOpts[1];
+ $("steps").innerHTML=t().steps({count:secs.length,regimeText,bndDepth:fmt(v.boundary_depth_m,3),
+  cContr:state.contraction_coeff,cExp:state.expansion_coeff,maxV:fmt(sum.max_velocity_m_s,2),
+  maxFr:fmt(sum.max_froude,3),minMargin:sum.min_levee_margin_m===null?"-":fmt(sum.min_levee_margin_m,3),
+  freeboard:state.freeboard_m}).map(x=>`<li>${esc(x)}</li>`).join("");
+}
+function renderXsec(){
+ if(!lastResult) return;
+ const s=lastResult.sections[xsecIdx];
+ const xs=s.points.map(p=>p[0]);
+ const x0=Math.min(...xs),x1=Math.max(...xs);
+ $("xsecChart").innerHTML=lineChart([
+  {pts:s.points,color:"#e8f1f8",width:2.6},
+  {pts:[[x0,s.wse_m],[x1,s.wse_m]],color:"#38bdf8",width:2.6},
+  {pts:s.levee_elev_m===null?[]:[[x0,s.levee_elev_m],[x1,s.levee_elev_m]],color:"#f87171",dash:"6 4"},
+  {pts:[[x0,s.required_levee_elev_m],[x1,s.required_levee_elev_m]],color:"#fbbf24",dash:"3 4"},
+ ],1120,300);
+ $("xsecLegend").innerHTML=[[t().legSection,"#e8f1f8"],[t().legWater,"#38bdf8"],[t().legLevee,"#f87171"],[t().legReq,"#fbbf24"]]
+  .map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("");
+}
+function download(name,text){
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));
+ a.download=name; a.click(); URL.revokeObjectURL(a.href);
+}
+function sectionsCsv(){
+ const rows=[["name","chainage_m","bed_elev_m","levee_elev_m","manning_n","kind","params"]];
+ state.sections.forEach(s=>{
+  let params;
+  if(s.kind==="trapezoidal") params=[s.bottom_width_m,s.side_slope,s.height_m].join("|");
+  else if(s.kind==="compound") params=[s.main_bottom_width_m,s.main_side_slope,s.bankfull_depth_m,s.floodplain_width_each_m,s.floodplain_side_slope,s.height_m].join("|");
+  else params=(s.points||[]).map(p=>p[0]+":"+p[1]).join("|");
+  rows.push([s.name,s.chainage_m,s.bed_elev_m??"",s.levee_elev_m??"",s.manning_n,s.kind,params]);
+ });
+ return rows.map(r=>r.join(",")).join("\n")+"\n";
+}
+function importSectionsCsv(text){
+ const lines=text.trim().split(/\r?\n/).filter(x=>x.trim()!=="");
+ if(lines.length<3) throw new Error("need header + at least 2 sections");
+ const head=lines[0].split(",").map(x=>x.trim());
+ const idx={}; head.forEach((h,i)=>idx[h]=i);
+ ["name","chainage_m","manning_n","kind","params"].forEach(k=>{if(idx[k]===undefined) throw new Error("missing column "+k);});
+ const secs=lines.slice(1).map(line=>{
+  const c=line.split(",");
+  const kind=c[idx.kind].trim();
+  const s={name:c[idx.name].trim(),chainage_m:parseFloat(c[idx.chainage_m]),
+   bed_elev_m:idx.bed_elev_m!==undefined&&c[idx.bed_elev_m].trim()!==""?parseFloat(c[idx.bed_elev_m]):null,
+   levee_elev_m:idx.levee_elev_m!==undefined&&c[idx.levee_elev_m].trim()!==""?parseFloat(c[idx.levee_elev_m]):null,
+   manning_n:parseFloat(c[idx.manning_n]),kind};
+  Object.assign(s,parseParams(kind,c[idx.params].trim()));
+  return s;
+ });
+ state.sections=secs; xsecIdx=0; renderSections(); schedule();
+}
+
+async function init(){
+ applyI18n();
+ try{
+  const r=await fetch("/api/examples"); const v=await r.json();
+  examples=v.examples;
+  state=JSON.parse(JSON.stringify(examples[0].request)); state._exampleIdx=0;
+ }catch(e){$("errBox").textContent=t().loadFail;return;}
+ applyI18n(); renderControls(); renderSections(); compute();
+}
+$("langBtn").addEventListener("click",()=>{
+ lang=lang==="zh"?"en":"zh"; localStorage.setItem("taiwan-1d-hydraulics-lang",lang);
+ applyI18n(); if(state){renderSections(); if(lastResult) renderResult(lastResult);}
+});
+$("exampleSel").addEventListener("change",e=>{
+ const i=+e.target.value;
+ state=JSON.parse(JSON.stringify(examples[i].request)); state._exampleIdx=i; xsecIdx=0;
+ renderControls(); renderSections(); compute();
+});
+["q","regime","bndKind","bndValue","bndSlope","freeboard","alpha","cContr","cExp","allowVel"]
+ .forEach(id=>$(id).addEventListener("input",schedule));
+$("addSec").addEventListener("click",()=>{
+ const last=state.sections[state.sections.length-1];
+ state.sections.push(defaultSection(last.kind,last)); renderSections(); schedule();
+});
+$("xsecSel").addEventListener("change",e=>{xsecIdx=+e.target.value;renderXsec();});
+$("csvSecOut").addEventListener("click",()=>download("sections.csv",sectionsCsv()));
+$("csvFile").addEventListener("change",async e=>{
+ const f=e.target.files[0]; if(!f) return;
+ try{importSectionsCsv(await f.text());}catch(err){$("errBox").textContent=t().csvErr+err.message;}
+ e.target.value="";
+});
+$("csvPasteBtn").addEventListener("click",()=>{
+ try{importSectionsCsv($("csvPaste").value);}catch(err){$("errBox").textContent=t().csvErr+err.message;}
+});
+$("csvRes").addEventListener("click",()=>{
+ if(!lastResult) return;
+ const cols=["name","chainage_m","bed_elev_m","wse_m","depth_m","normal_depth_m","critical_depth_m","area_m2","top_width_m","wetted_perimeter_m","hydraulic_radius_m","hydraulic_depth_m","velocity_m_s","froude","friction_slope","specific_energy_m","energy_grade_m","levee_elev_m","required_levee_elev_m","levee_margin_m","levee_ok","flow_regime","warnings"];
+ const rows=[cols.join(",")].concat(lastResult.sections.map(s=>cols.map(c=>{
+  const v=c==="warnings"?s.warnings.join("|"):s[c];
+  return v===null||v===undefined?"":v;
+ }).join(",")));
+ download("profile-results.csv",rows.join("\n")+"\n");
+});
+init();
+</script>
+</body>
+</html>

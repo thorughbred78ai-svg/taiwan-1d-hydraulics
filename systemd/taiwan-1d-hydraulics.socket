@@ -1,0 +1,8 @@
+[Unit]
+Description=Taiwan 1D Open-Channel Hydraulics Checker (Rust axum) socket
+
+[Socket]
+ListenStream=127.0.0.1:8904
+
+[Install]
+WantedBy=sockets.target

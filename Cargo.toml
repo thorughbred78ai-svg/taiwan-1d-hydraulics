@@ -1,0 +1,24 @@
+[package]
+name = "taiwan-1d-hydraulics"
+version = "1.0.0"
+edition = "2021"
+description = "Taiwan 1D open-channel hydraulics checker: trapezoidal / compound / irregular sections, Manning normal and critical depth, standard-step water-surface profiles (Rust axum)"
+license = "MIT"
+
+[features]
+default = ["mimalloc"]
+mimalloc = ["dep:mimalloc"]
+
+[dependencies]
+mimalloc = { version = "3", optional = true, default-features = false }
+axum = "0.8"
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
