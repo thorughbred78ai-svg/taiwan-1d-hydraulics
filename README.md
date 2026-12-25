@@ -185,6 +185,16 @@ The global allocator is [mimalloc](https://github.com/microsoft/mimalloc) (featu
 - Binds 127.0.0.1 only with no login; add a reverse proxy and access control before exposing it
 - Auxiliary checking tool: it does not replace formal models such as HEC-RAS or a licensed engineer's certification
 
+## AI Agent / Skill / MCP
+
+- **Skill**：[SKILL.md](SKILL.md) — AI agent 操作指南（觸發情境、啟動方式、API、限制與安全）。服務綁 `127.0.0.1:8904`、無登入驗證。無狀態計算 API（`GET /api/examples`、`POST /api/section`、`POST /api/profile`），POST 不持久化資料。
+- **API**：[docs/API.md](docs/API.md) — 依實際路由盤點的端點表、curl 範例與錯誤格式。
+- **MCP**：本專案**未內建 MCP server**；建議 tool 映射與 HTTP-to-MCP wrapper 範例見 [mcp/README.md](mcp/README.md)。
+
+- **Skill**: [SKILL.md](SKILL.md) — AI agent operating guide (triggers, startup, API, limitations & safety). Binds `127.0.0.1:8904`, no login. Stateless computation API (`GET /api/examples`, `POST /api/section`, `POST /api/profile`); POSTs persist nothing.
+- **API**: [docs/API.md](docs/API.md) — endpoint table inventoried from the actual routes, curl examples, error formats.
+- **MCP**: no built-in MCP server; see [mcp/README.md](mcp/README.md) for a suggested tool mapping and an HTTP-to-MCP wrapper example.
+
 <!-- related-projects -->
 ## 相關專案 / Related projects
 
