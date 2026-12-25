@@ -104,6 +104,10 @@ curl http://127.0.0.1:8904/                                  # 首次連線喚�
 - 僅綁 127.0.0.1、無登入；對外提供服務前請自行加反向代理與存取控制
 - 輔助檢核工具：非取代 HEC-RAS 等正式模式與技師簽證
 
+## Telegram 查詢與推播範例
+
+[`telegram/`](telegram/) 提供標準函式庫 Python Bot 範例：`/examples`、`/section`、`/profile` 指令查詢、`/status` 狀態查詢與訂閱變更推播（snapshot 去重）。token 只走環境變數、chat id 白名單，詳見 [telegram/README.md](telegram/README.md)。
+
 ---
 
 ## English
@@ -194,6 +198,10 @@ The global allocator is [mimalloc](https://github.com/microsoft/mimalloc) (featu
 - **Skill**: [SKILL.md](SKILL.md) — AI agent operating guide (triggers, startup, API, limitations & safety). Binds `127.0.0.1:8904`, no login. Stateless computation API (`GET /api/examples`, `POST /api/section`, `POST /api/profile`); POSTs persist nothing.
 - **API**: [docs/API.md](docs/API.md) — endpoint table inventoried from the actual routes, curl examples, error formats.
 - **MCP**: no built-in MCP server; see [mcp/README.md](mcp/README.md) for a suggested tool mapping and an HTTP-to-MCP wrapper example.
+
+## Telegram query & push example
+
+[`telegram/`](telegram/) contains a standard-library Python bot example: `/examples`, `/section`, `/profile` queries, `/status`, plus subscription change pushes (snapshot de-duplication). Token via environment only, chat-ID allow-list; see [telegram/README.md](telegram/README.md).
 
 <!-- related-projects -->
 ## 相關專案 / Related projects
