@@ -1,3 +1,19 @@
+# Taiwan 1D Hydraulics — Open-channel checks without a licence fee
+
+> **Pain point:** Channel design checks need costly software. This computes Manning normal/critical depth, standard-step profiles and levee freeboard for compound sections.
+
+[English](#english) | [繁體中文](#zh-tw)
+
+**One-line install:** `git clone https://github.com/thorughbred78ai-svg/taiwan-1d-hydraulics && cd taiwan-1d-hydraulics && cargo run --release → http://127.0.0.1:8904`
+
+![screenshot](docs/screenshot.png)
+
+**Ecosystem:** [Taiwan GIS AI](https://github.com/thorughbred78ai-svg/taiwan-gis-ai) · [Gov Data MCP](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp) · [Showcase](https://thorughbred78ai-svg.github.io/)
+
+---
+
+<a id="zh-tw"></a>
+
 # 台灣一維水理檢核工具（taiwan-1d-hydraulics）
 
 [繁體中文](#繁體中文) | [English](#english)
