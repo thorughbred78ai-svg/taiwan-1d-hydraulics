@@ -1,0 +1,32 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: typos,taplo
+      - name: typos
+        run: typos
+      - name: taplo fmt --check
+        run: |
+          mapfile -t toml_files < <(git ls-files '*.toml')
+          if [ "${#toml_files[@]}" -gt 0 ]; then
+            taplo fmt --check "${toml_files[@]}"
+          else
+            echo "No TOML files; skipping taplo."
+          fi
