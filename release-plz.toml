@@ -1,0 +1,8 @@
+# release-plz: version-bump PRs + git tag + GitHub release.
+# publish = false: CI never publishes to crates.io.
+[workspace]
+publish = false
+git_release_enable = true
+git_tag_enable = true
+changelog_update = true
+semver_check = false
